@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clocked — Know When to Step Away</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:      #090910;
+  --surface: #12121a;
+  --border:  #1e1e2e;
+  --accent:  #7c6af7;
+  --danger:  #f75a6a;
+  --text:    #e8e8f0;
+  --muted:   #5a5a72;
+  --green:   #4ade80;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 48px;
+  background: rgba(9,9,16,0.8);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none;
+}
+.nav-logo-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.nav-logo-text {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px; font-weight: 800;
+  color: var(--text); letter-spacing: -0.5px;
+}
+.nav-cta {
+  display: flex; align-items: center; gap: 6px;
+  padding: 9px 20px;
+  background: var(--accent); color: #fff;
+  text-decoration: none; border-radius: 8px;
+  font-size: 13px; font-weight: 600;
+  transition: background 0.2s, transform 0.15s;
+}
+.nav-cta:hover { background: #8f7ff9; transform: translateY(-1px); }
+.nav-cta-icon { font-size: 15px; }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 120px 24px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+.blob { position: absolute; border-radius: 50%; filter: blur(100px); pointer-events: none; }
+.blob-1 { width: 800px; height: 800px; background: rgba(124,106,247,0.1); top: -200px; left: -200px; animation: drift-a 24s ease-in-out infinite; }
+.blob-2 { width: 600px; height: 600px; background: rgba(247,90,106,0.07); bottom: -100px; right: -100px; animation: drift-b 20s ease-in-out infinite; }
+.blob-3 { width: 500px; height: 500px; background: rgba(74,222,128,0.05); top: 40%; left: 40%; animation: drift-c 28s ease-in-out infinite; }
+
+@keyframes drift-a { 0%,100%{transform:translate(0,0)} 50%{transform:translate(50px,-40px)} }
+@keyframes drift-b { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-40px,30px)} }
+@keyframes drift-c { 0%,100%{transform:translate(0,0)} 50%{transform:translate(30px,40px)} }
+
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 40%, black 20%, transparent 80%);
+}
+
+.hero-content { position: relative; z-index: 2; max-width: 840px; }
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(124,106,247,0.1); border: 1px solid rgba(124,106,247,0.2);
+  color: rgba(124,106,247,0.9); padding: 6px 14px; border-radius: 99px;
+  font-size: 12px; font-weight: 500; letter-spacing: 0.5px;
+  margin-bottom: 40px;
+  animation: fade-up 0.6s 0.1s ease both;
+}
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.hero-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(60px, 8vw, 100px);
+  font-weight: 800; line-height: 0.95;
+  letter-spacing: -4px; margin-bottom: 32px;
+  animation: fade-up 0.6s 0.2s ease both;
+}
+.hero-title .line-2 {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(232,232,240,0.25);
+}
+.hero-title .accent { color: var(--accent); -webkit-text-stroke: 0; }
+
+.hero-sub {
+  font-size: clamp(16px, 2vw, 20px);
+  color: rgba(232,232,240,0.45);
+  max-width: 520px; margin: 0 auto 52px;
+  line-height: 1.7;
+  animation: fade-up 0.6s 0.3s ease both;
+}
+
+.hero-actions {
+  display: flex; align-items: center; justify-content: center;
+  gap: 16px; flex-wrap: wrap;
+  animation: fade-up 0.6s 0.4s ease both;
+}
+.btn-primary {
+  display: flex; align-items: center; gap: 8px;
+  padding: 16px 36px;
+  background: var(--accent); color: #fff;
+  text-decoration: none; border-radius: 12px;
+  font-size: 15px; font-weight: 600;
+  box-shadow: 0 8px 32px rgba(124,106,247,0.35);
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+.btn-primary:hover { background: #8f7ff9; transform: translateY(-2px); box-shadow: 0 12px 40px rgba(124,106,247,0.45); }
+.btn-secondary {
+  padding: 16px 28px; color: rgba(232,232,240,0.6);
+  text-decoration: none; border-radius: 12px;
+  font-size: 15px; font-weight: 500;
+  border: 1px solid var(--border);
+  transition: border-color 0.2s, color 0.2s;
+}
+.btn-secondary:hover { border-color: rgba(124,106,247,0.3); color: var(--text); }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── DEMO STRIP ── */
+.demo-strip {
+  padding: 0 24px 100px;
+  display: flex; justify-content: center;
+}
+.demo-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px;
+  max-width: 720px; width: 100%;
+  overflow: hidden;
+}
+.demo-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(124,106,247,0.05), transparent 60%);
+  pointer-events: none;
+}
+.demo-title {
+  font-size: 11px; font-weight: 600; letter-spacing: 3px;
+  color: var(--muted); text-transform: uppercase; margin-bottom: 24px;
+  font-family: 'DM Mono', monospace;
+}
+.demo-row {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 16px;
+}
+.demo-site {
+  font-family: 'DM Mono', monospace; font-size: 13px;
+  color: rgba(232,232,240,0.6); width: 140px; flex-shrink: 0;
+}
+.bar-track {
+  flex: 1; height: 6px; background: rgba(255,255,255,0.05);
+  border-radius: 3px; overflow: hidden;
+}
+.bar-fill {
+  height: 100%; border-radius: 3px;
+  transition: width 0.8s ease;
+}
+.bf-green  { background: linear-gradient(to right, #4ade80, #22c55e); }
+.bf-yellow { background: linear-gradient(to right, #facc15, #f59e0b); }
+.bf-red    { background: linear-gradient(to right, #f75a6a, #ef4444); }
+.demo-time {
+  font-family: 'DM Mono', monospace; font-size: 13px;
+  color: rgba(232,232,240,0.5); width: 44px; text-align: right; flex-shrink: 0;
+}
+.demo-status {
+  width: 60px; text-align: right; flex-shrink: 0;
+  font-size: 11px; font-weight: 500; font-family: 'DM Mono', monospace;
+}
+.ds-ok { color: var(--green); }
+.ds-warn { color: #facc15; }
+.ds-block { color: var(--danger); }
+
+/* ── FEATURES ── */
+.features {
+  padding: 80px 24px 100px; max-width: 1100px; margin: 0 auto;
+}
+.section-label {
+  text-align: center; font-size: 11px; font-weight: 600;
+  letter-spacing: 4px; color: var(--muted);
+  text-transform: uppercase; margin-bottom: 16px;
+  font-family: 'DM Mono', monospace;
+}
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(36px, 5vw, 54px);
+  font-weight: 800; text-align: center;
+  letter-spacing: -2px; margin-bottom: 64px;
+  line-height: 1.05;
+}
+.section-title em { color: var(--accent); font-style: normal; }
+
+.feat-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+}
+@media (max-width: 800px) { .feat-grid { grid-template-columns: 1fr; } }
+
+.feat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  position: relative; overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.feat-card:hover {
+  border-color: rgba(124,106,247,0.3);
+  transform: translateY(-3px);
+}
+.feat-card::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(to right, transparent, rgba(124,106,247,0.3), transparent);
+  opacity: 0; transition: opacity 0.2s;
+}
+.feat-card:hover::after { opacity: 1; }
+
+.feat-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 20px;
+}
+.fi-1 { background: rgba(124,106,247,0.12); border: 1px solid rgba(124,106,247,0.2); }
+.fi-2 { background: rgba(247,90,106,0.1); border: 1px solid rgba(247,90,106,0.18); }
+.fi-3 { background: rgba(74,222,128,0.09); border: 1px solid rgba(74,222,128,0.16); }
+.fi-4 { background: rgba(250,204,21,0.09); border: 1px solid rgba(250,204,21,0.15); }
+.fi-5 { background: rgba(56,189,248,0.09); border: 1px solid rgba(56,189,248,0.15); }
+.fi-6 { background: rgba(232,121,249,0.09); border: 1px solid rgba(232,121,249,0.15); }
+
+.feat-title {
+  font-size: 16px; font-weight: 600; color: var(--text);
+  margin-bottom: 8px; letter-spacing: -0.3px;
+}
+.feat-desc {
+  font-size: 14px; color: rgba(232,232,240,0.45); line-height: 1.65;
+}
+
+/* ── HOW IT WORKS ── */
+.how {
+  padding: 60px 24px 100px; max-width: 800px; margin: 0 auto; text-align: center;
+}
+.steps {
+  display: flex; flex-direction: column; gap: 0; margin-top: 60px;
+  position: relative;
+}
+.steps::before {
+  content: '';
+  position: absolute; left: 31px; top: 24px; bottom: 24px; width: 1px;
+  background: linear-gradient(to bottom, var(--border), var(--border));
+}
+.step {
+  display: flex; gap: 24px; text-align: left; padding: 0 0 40px;
+  position: relative;
+}
+.step:last-child { padding-bottom: 0; }
+.step-num {
+  width: 48px; height: 48px; flex-shrink: 0;
+  border-radius: 50%; background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 14px; font-weight: 500; color: var(--accent);
+  position: relative; z-index: 1;
+}
+.step-body {}
+.step-title { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 6px; padding-top: 12px; }
+.step-desc { font-size: 14px; color: rgba(232,232,240,0.45); line-height: 1.65; }
+
+/* ── BLOCK PREVIEW ── */
+.block-preview {
+  padding: 0 24px 100px; display: flex; justify-content: center;
+}
+.preview-wrap {
+  position: relative; max-width: 900px; width: 100%;
+  border-radius: 20px; overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: 0 40px 100px rgba(0,0,0,0.5), 0 0 80px rgba(124,106,247,0.1);
+}
+.preview-bar {
+  background: rgba(15,15,19,0.98); height: 44px;
+  display: flex; align-items: center; padding: 0 16px; gap: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.preview-tl { display: flex; gap: 6px; }
+.ptl { width: 11px; height: 11px; border-radius: 50%; }
+.ptl-r { background: #ff5f57; } .ptl-y { background: #febc2e; } .ptl-g { background: #28c840; }
+.preview-url {
+  flex: 1; max-width: 320px; margin: 0 auto;
+  background: rgba(255,255,255,0.06); border-radius: 6px;
+  height: 24px; display: flex; align-items: center; padding: 0 10px;
+  font-size: 11px; color: rgba(232,232,240,0.4); font-family: 'DM Mono', monospace;
+}
+
+.preview-content {
+  background: #090910; padding: 60px 32px 60px;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: 0; position: relative; overflow: hidden;
+}
+.pc-blob-1 { position: absolute; width: 400px; height: 400px; background: rgba(124,106,247,0.08); top: -80px; left: -60px; border-radius: 50%; filter: blur(70px); }
+.pc-blob-2 { position: absolute; width: 350px; height: 350px; background: rgba(247,90,106,0.07); bottom: -60px; right: -40px; border-radius: 50%; filter: blur(70px); }
+
+.pc-eyebrow {
+  color: rgba(247,90,106,0.7); font-size: 10px; font-weight: 600;
+  letter-spacing: 4px; margin-bottom: 12px; position: relative; z-index: 1;
+}
+.pc-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(48px, 6vw, 72px); font-weight: 800;
+  color: #f0f0fa; letter-spacing: -3px;
+  margin-bottom: 16px; position: relative; z-index: 1;
+}
+.pc-sub {
+  color: rgba(232,232,240,0.4); font-size: 14px; max-width: 340px;
+  margin-bottom: 36px; line-height: 1.6; position: relative; z-index: 1;
+}
+.pc-btn {
+  padding: 12px 40px; background: #7c6af7; color: #fff;
+  border-radius: 12px; font-size: 14px; font-weight: 600;
+  box-shadow: 0 4px 20px rgba(124,106,247,0.3);
+  position: relative; z-index: 1;
+}
+
+/* ── CTA ── */
+.cta-section {
+  padding: 80px 24px 120px; text-align: center;
+  position: relative; overflow: hidden;
+}
+.cta-blob { position: absolute; width: 600px; height: 600px; background: rgba(124,106,247,0.08); top: 50%; left: 50%; transform: translate(-50%,-50%); border-radius: 50%; filter: blur(80px); }
+.cta-content { position: relative; z-index: 2; }
+.cta-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(36px, 5vw, 56px); font-weight: 800;
+  letter-spacing: -2px; margin-bottom: 20px;
+}
+.cta-sub {
+  font-size: 17px; color: rgba(232,232,240,0.45);
+  max-width: 440px; margin: 0 auto 44px;
+}
+.cta-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 18px 44px; background: var(--accent); color: #fff;
+  text-decoration: none; border-radius: 14px;
+  font-size: 16px; font-weight: 600;
+  box-shadow: 0 8px 40px rgba(124,106,247,0.4);
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+.cta-btn:hover { background: #8f7ff9; transform: translateY(-2px); box-shadow: 0 16px 50px rgba(124,106,247,0.5); }
+.cta-note {
+  margin-top: 20px; font-size: 12px;
+  color: rgba(232,232,240,0.25); letter-spacing: 0.5px;
+}
+
+/* ── FOOTER ── */
+footer {
+  padding: 32px 48px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+}
+.footer-logo {
+  display: flex; align-items: center; gap: 8px;
+  font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800; color: var(--text);
+  text-decoration: none;
+}
+.footer-logo-icon { width: 24px; height: 24px; background: var(--accent); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+.footer-copy { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon">⏱</div>
+    <span class="nav-logo-text">Clocked</span>
+  </a>
+  <a href="https://chrome.google.com/webstore" class="nav-cta">
+    <span class="nav-cta-icon">🧩</span>
+    Add to Chrome — It's Free
+  </a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <div class="badge-dot"></div>
+      Free Chrome Extension
+    </div>
+    <h1 class="hero-title">
+      Know when<br>
+      <span class="line-2">to step</span> <span class="accent">away.</span>
+    </h1>
+    <p class="hero-sub">
+      Clocked puts a timer on your most distracting sites. Browse freely — until your time's up. Then it's up.
+    </p>
+    <div class="hero-actions">
+      <a href="https://chrome.google.com/webstore" class="btn-primary">
+        🧩 Add to Chrome — Free
+      </a>
+      <a href="#how-it-works" class="btn-secondary">See how it works →</a>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO STRIP -->
+<div class="demo-strip">
+  <div class="demo-card">
+    <div class="demo-title">Your sites · Today</div>
+    <div class="demo-row">
+      <div class="demo-site">instagram.com</div>
+      <div class="bar-track"><div class="bar-fill bf-green" style="width:72%"></div></div>
+      <div class="demo-time">18:42</div>
+      <div class="demo-status ds-ok">active</div>
+    </div>
+    <div class="demo-row">
+      <div class="demo-site">youtube.com</div>
+      <div class="bar-track"><div class="bar-fill bf-yellow" style="width:33%"></div></div>
+      <div class="demo-time">07:11</div>
+      <div class="demo-status ds-warn">running low</div>
+    </div>
+    <div class="demo-row">
+      <div class="demo-site">twitter.com</div>
+      <div class="bar-track"><div class="bar-fill bf-red" style="width:6%"></div></div>
+      <div class="demo-time">00:23</div>
+      <div class="demo-status ds-block">blocked</div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features">
+  <div class="section-label">Why Clocked</div>
+  <h2 class="section-title">Built for people who actually<br><em>want to focus</em></h2>
+  <div class="feat-grid">
+    <div class="feat-card">
+      <div class="feat-icon fi-1">⏱</div>
+      <div class="feat-title">Per-site time limits</div>
+      <div class="feat-desc">Set a daily minute budget for each site. Instagram gets 30 minutes. YouTube gets 20. You decide.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon fi-2">⏸</div>
+      <div class="feat-title">Pauses when you leave</div>
+      <div class="feat-desc">The timer only runs while that tab is active and your browser window is focused. Every second counts.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon fi-3">🔓</div>
+      <div class="feat-title">Two extensions per day</div>
+      <div class="feat-desc">Blocked but genuinely need more time? You get 2 extensions per site daily — no more, no less.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon fi-4">💾</div>
+      <div class="feat-title">Survives restarts</div>
+      <div class="feat-desc">Close Chrome, reopen it — your timer picks up exactly where it left off. No resetting the clock.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon fi-5">🌐</div>
+      <div class="feat-title">Works across all windows</div>
+      <div class="feat-desc">Multiple windows open? Clocked tracks the site-level timer globally. One clock per site, always.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon fi-6">🔒</div>
+      <div class="feat-title">Completely private</div>
+      <div class="feat-desc">No account, no servers, no data sent anywhere. Everything stays in your browser's local storage.</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how-it-works">
+  <div class="section-label">How it works</div>
+  <h2 class="section-title">Simple by design</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-body">
+        <div class="step-title">Install the extension</div>
+        <div class="step-desc">One click from the Chrome Web Store. No sign-up, no account, no email required.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-body">
+        <div class="step-title">Add your distracting sites</div>
+        <div class="step-desc">Click the Clocked icon, enter a domain like instagram.com, and set a time limit in minutes.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-body">
+        <div class="step-title">Browse normally</div>
+        <div class="step-desc">A subtle countdown badge shows your remaining time in the corner. The clock only runs while you're on the tab.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-body">
+        <div class="step-title">Clocked steps in when time's up</div>
+        <div class="step-desc">A full-screen overlay replaces the page. You can extend twice per day if you really need it — otherwise, close the tab.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BLOCK SCREEN PREVIEW -->
+<div class="block-preview">
+  <div class="preview-wrap">
+    <div class="preview-bar">
+      <div class="preview-tl">
+        <div class="ptl ptl-r"></div>
+        <div class="ptl ptl-y"></div>
+        <div class="ptl ptl-g"></div>
+      </div>
+      <div class="preview-url">🔒 twitter.com</div>
+    </div>
+    <div class="preview-content">
+      <div class="pc-blob-1"></div>
+      <div class="pc-blob-2"></div>
+      <div class="pc-eyebrow">CLOCKED</div>
+      <div class="pc-title">Time's Up.</div>
+      <div class="pc-sub">You've reached your time limit for this site. Close the tab and go do something great.</div>
+      <div class="pc-btn">Close Tab</div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-blob"></div>
+  <div class="cta-content">
+    <h2 class="cta-title">Ready to reclaim<br>your time?</h2>
+    <p class="cta-sub">Free forever. No account needed. Works on any website.</p>
+    <a href="https://chrome.google.com/webstore" class="cta-btn">
+      🧩 Add Clocked to Chrome
+    </a>
+    <p class="cta-note">Free · No signup · Fully private</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="footer-logo">
+    <div class="footer-logo-icon">⏱</div>
+    Clocked
+  </a>
+  <div class="footer-copy">© 2026 Clocked. All rights reserved.</div>
+</footer>
+
+</body>
+</html>
